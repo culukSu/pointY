@@ -26,6 +26,8 @@ class PointerAccessibilityService : AccessibilityService() {
     private var allowedPackages = emptySet<String>()
     private var foregroundPackage: String? = null
     private var lastExternalPackage: String? = null
+    private val floatingPressTracker = FloatingTogglePressTracker()
+    private val floatingLocation = IntArray(2)
 
     private val preferencesListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
         if (floatingView != null) {
@@ -79,7 +81,11 @@ class PointerAccessibilityService : AccessibilityService() {
     }
 
     override fun onMotionEvent(event: MotionEvent) {
-        if (!ExperimentalPointerSession.status.running) {
+        val running = ExperimentalPointerSession.status.running
+        if (running && handleFloatingToggleMotion(event)) {
+            return
+        }
+        if (!running) {
             return
         }
         eventCount += 1L
@@ -100,6 +106,30 @@ class PointerAccessibilityService : AccessibilityService() {
                     count = eventCount
                 )
             )
+        }
+    }
+
+    private fun handleFloatingToggleMotion(event: MotionEvent): Boolean {
+        val view = floatingView ?: return false
+        view.getLocationOnScreen(floatingLocation)
+        val left = floatingLocation[0].toFloat()
+        val top = floatingLocation[1].toFloat()
+        val result = floatingPressTracker.onEvent(
+            event.actionMasked,
+            event.x,
+            event.y,
+            left,
+            top,
+            left + view.width,
+            top + view.height
+        )
+        return when (result) {
+            FloatingToggleTouchResult.IGNORED -> false
+            FloatingToggleTouchResult.CONSUMED -> true
+            FloatingToggleTouchResult.CLICK -> {
+                view.performClick()
+                true
+            }
         }
     }
 
@@ -164,9 +194,13 @@ class PointerAccessibilityService : AccessibilityService() {
     }
 
     private fun refreshPreferences() {
-        filterEnabled = PointerSettingsStore.isAppFilterEnabled(this)
-        allowedPackages = PointerSettingsStore.allowedPackages(this)
-        overlayView?.trailDurationMillis = PointerSettingsStore.trailDurationMillis(this)
+        val updatedFilterEnabled = PointerSettingsStore.isAppFilterEnabled(this)
+        val updatedAllowedPackages = PointerSettingsStore.allowedPackages(this)
+        if (updatedFilterEnabled == filterEnabled && updatedAllowedPackages == allowedPackages) {
+            return
+        }
+        filterEnabled = updatedFilterEnabled
+        allowedPackages = updatedAllowedPackages
         updateMode()
     }
 
@@ -184,6 +218,9 @@ class PointerAccessibilityService : AccessibilityService() {
             foregroundPackage
         )
         val shouldRun = pointerRequested && packageAllowed
+        if (!shouldRun) {
+            floatingPressTracker.reset()
+        }
         if (shouldRun) {
             showOverlay()
         } else {
@@ -269,6 +306,7 @@ class PointerAccessibilityService : AccessibilityService() {
     }
 
     private fun hideFloatingToggle() {
+        floatingPressTracker.reset()
         val view = floatingView ?: return
         if (view.isAttachedToWindow) {
             windowManager.removeView(view)
@@ -291,7 +329,6 @@ class PointerAccessibilityService : AccessibilityService() {
         }
         val view = PointerInputView(this).apply {
             inputEnabled = false
-            trailDurationMillis = PointerSettingsStore.trailDurationMillis(this@PointerAccessibilityService)
         }
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.MATCH_PARENT,

@@ -254,7 +254,7 @@ fun ExperimentalOverlayScreen(onBack: () -> Unit) {
                 }
             }
             Text(
-                text = stringResource(R.string.experimental_default_render_note),
+                text = stringResource(R.string.experimental_render_note),
                 color = Color(0xFFD7E3ED)
             )
             status.event?.let { event ->

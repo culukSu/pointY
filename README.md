@@ -17,18 +17,17 @@ Android 14 (API 34) veya üzeri cihazlarda, ana ekrandaki **Deneysel sistem gene
 - Özellik varsayılan olarak kapalıdır ve Accessibility servisinin etkinleştirilmesi takibi başlatmaz.
 - Diğer uygulamalar üzerinde gösterme izni ve Accessibility servisi kullanıcı tarafından ayrıca etkinleştirilmelidir.
 - Mouse absolute/relative ve stylus/Bluetooth kaynakları ayrı seçilebilir.
-- Başlatma, ekranın sağ üstünde **Normal** modda yüzen bir switch gösterir. Bu switch **Pointer**, **Normal** ve filtre nedeniyle **Filtreli** durumlarını gösterir.
-- Pointer moduna geçmek seçilen girdileri tüketebilir; Normal moda dönmek motion kaynaklarını sıfırlar ve normal girdiyi geri getirir.
+- Başlatma, ekranın sağ üstünde **52 dp’lik dairesel bir switch** gösterir. Normal modda el, Pointer modunda lazer, filtre nedeniyle engellendiğinde turuncu zemin üzerinde el ikonu görünür.
+- Pointer moduna geçmek seçilen girdileri tüketebilir; Normal moda dönmek motion kaynaklarını sıfırlar ve normal girdiyi geri getirir. Pointer modunda seçilen mouse/stylus ile switch’e basıldığında event, switch sınırları içinde yakalanıp mod değiştirilir.
 - **Uygulama filtresi:** Son ön plan uygulamasını veya manuel paket adını yerel allowlist’e ekleyebilirsin. Filtre açıkken seçili olmayan uygulamada pointer gizlenir ve motion kaynakları sıfırlanır. Liste boşken hiçbir uygulamada pointer gösterilmez.
 - Paket listesi yalnızca cihazda `SharedPreferences` içinde saklanır. Yüklü uygulamalar taranmaz, pencere içeriği okunmaz ve liste cihaz dışına gönderilmez.
-- Çizgi silinme süresi ana ekrandan değiştirilebilir ve overlay tarafından da kullanılır.
-- Overlay varsayılan mavi pointer ve boyutla açılır; renk ve boyut ayarları henüz overlay ile paylaşılmaz.
+- Pointer rengi, boyutu, çizgi silinme süresi, hareket çizgisi ve basınç halkası ayarları cihazda saklanır; ana ekrandan değiştirildiğinde uygulama içi view ve overlay tarafından canlı uygulanır.
 - **PoC’yi tamamen durdur** düğmesi her iki overlay’i kaldırır ve motion kaynaklarını sıfırlar.
 - Yüzen switch sabittir; sürükleyerek taşıma henüz desteklenmez.
 
 **Risk:** Public `setMotionEventSources` API’si seçilen kaynaklardaki motion event’leri diğer uygulamalara iletmeyebilir. Bu nedenle PoC yalnızca test cihazında ve uyarı onayından sonra kullanılmalıdır.
 
-Hedef test cihazı: Honor MagicPad 2, Android 16 / MagicOS 10. PoC APK sürümü: `0.3.0`.
+Hedef test cihazı: Honor MagicPad 2, Android 16 / MagicOS 10. PoC APK sürümü: `0.3.1`.
 
 Ayrıntılı cihaz testi: [docs/experimental-overlay-test.md](docs/experimental-overlay-test.md).
 

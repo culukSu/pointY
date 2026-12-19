@@ -1,6 +1,7 @@
 package dev.pointy.app
 
 import android.content.Context
+import android.content.SharedPreferences
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
@@ -30,6 +31,13 @@ class PointerInputView @JvmOverloads constructor(
     private val pressurePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.WHITE
         textSize = 14f * density
+    }
+    private val preferencesListener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ ->
+        post {
+            if (isAttachedToWindow) {
+                applySettings()
+            }
+        }
     }
 
     var pointerColor: Int = Color.rgb(124, 199, 255)
@@ -78,6 +86,18 @@ class PointerInputView @JvmOverloads constructor(
         setBackgroundColor(Color.rgb(16, 20, 24))
         contentDescription = context.getString(R.string.pointer_area_description)
         pointerIcon = PointerIcon.getSystemIcon(context, PointerIcon.TYPE_NULL)
+        applySettings()
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        PointerSettingsStore.registerListener(context, preferencesListener)
+        applySettings()
+    }
+
+    override fun onDetachedFromWindow() {
+        PointerSettingsStore.unregisterListener(context, preferencesListener)
+        super.onDetachedFromWindow()
     }
 
     override fun onGenericMotionEvent(event: MotionEvent): Boolean {
@@ -196,6 +216,14 @@ class PointerInputView @JvmOverloads constructor(
         if (trailPoints.size > 1) {
             postInvalidateOnAnimation()
         }
+    }
+
+    private fun applySettings() {
+        pointerColor = PointerSettingsStore.pointerColor(context).toInt()
+        pointerRadiusDp = PointerSettingsStore.pointerRadiusDp(context)
+        trailDurationMillis = PointerSettingsStore.trailDurationMillis(context)
+        trailEnabled = PointerSettingsStore.isTrailEnabled(context)
+        pressureRingEnabled = PointerSettingsStore.isPressureRingEnabled(context)
     }
 
     private fun updatePointer(event: MotionEvent) {

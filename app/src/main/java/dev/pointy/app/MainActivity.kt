@@ -64,13 +64,21 @@ class MainActivity : ComponentActivity() {
 @Composable
 fun PointerScreen(onExperimentalClick: () -> Unit) {
     val context = LocalContext.current
-    var pointerColor by remember { mutableStateOf(Color(0xFF7CC7FF)) }
-    var pointerRadius by remember { mutableFloatStateOf(24f) }
+    var pointerColor by remember {
+        mutableStateOf(Color(PointerSettingsStore.pointerColor(context)))
+    }
+    var pointerRadius by remember {
+        mutableFloatStateOf(PointerSettingsStore.pointerRadiusDp(context))
+    }
     var trailDurationMillis by remember {
         mutableLongStateOf(PointerSettingsStore.trailDurationMillis(context))
     }
-    var trailEnabled by remember { mutableStateOf(true) }
-    var pressureRingEnabled by remember { mutableStateOf(true) }
+    var trailEnabled by remember {
+        mutableStateOf(PointerSettingsStore.isTrailEnabled(context))
+    }
+    var pressureRingEnabled by remember {
+        mutableStateOf(PointerSettingsStore.isPressureRingEnabled(context))
+    }
 
     Column(modifier = Modifier.fillMaxSize()) {
         Text(
@@ -85,29 +93,37 @@ fun PointerScreen(onExperimentalClick: () -> Unit) {
             factory = { context -> PointerInputView(context) },
             modifier = Modifier
                 .fillMaxWidth()
-                .weight(1f),
-            update = { view ->
-                view.pointerColor = pointerColor.toArgb()
-                view.pointerRadiusDp = pointerRadius
-                view.trailDurationMillis = trailDurationMillis
-                view.trailEnabled = trailEnabled
-                view.pressureRingEnabled = pressureRingEnabled
-            }
+                .weight(1f)
         )
         PointerSettingsPanel(
             pointerColor = pointerColor,
-            onColorChange = { pointerColor = it },
+            onColorChange = { color ->
+                pointerColor = color
+                PointerSettingsStore.setPointerColor(
+                    context,
+                    color.toArgb().toLong() and 0xFFFFFFFFL
+                )
+            },
             pointerRadius = pointerRadius,
-            onRadiusChange = { pointerRadius = it },
+            onRadiusChange = { radius ->
+                pointerRadius = radius
+                PointerSettingsStore.setPointerRadiusDp(context, radius)
+            },
             trailDurationMillis = trailDurationMillis,
             onTrailDurationChange = { duration ->
                 trailDurationMillis = duration
                 PointerSettingsStore.setTrailDurationMillis(context, duration)
             },
             trailEnabled = trailEnabled,
-            onTrailEnabledChange = { trailEnabled = it },
+            onTrailEnabledChange = { enabled ->
+                trailEnabled = enabled
+                PointerSettingsStore.setTrailEnabled(context, enabled)
+            },
             pressureRingEnabled = pressureRingEnabled,
-            onPressureRingEnabledChange = { pressureRingEnabled = it },
+            onPressureRingEnabledChange = { enabled ->
+                pressureRingEnabled = enabled
+                PointerSettingsStore.setPressureRingEnabled(context, enabled)
+            },
             onExperimentalClick = onExperimentalClick,
             modifier = Modifier.fillMaxWidth()
         )
@@ -180,7 +196,8 @@ private fun PointerSettingsPanel(
         Slider(
             value = pointerRadius,
             onValueChange = onRadiusChange,
-            valueRange = 12f..48f,
+            valueRange = PointerSettingsStore.MIN_POINTER_RADIUS_DP..
+                PointerSettingsStore.MAX_POINTER_RADIUS_DP,
             steps = 5
         )
         Text(

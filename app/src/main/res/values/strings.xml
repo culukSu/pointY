@@ -33,7 +33,7 @@
     <string name="experimental_warning_cancel">Vazgeç</string>
     <string name="experimental_service_not_connected">Accessibility servisi bağlı değil. Önce sistem ayarlarından etkinleştir.</string>
     <string name="experimental_event_format">Kaynak: 0x%1$s | Aksiyon: %2$d | X: %3$.1f | Y: %4$.1f | Basınç: %5$.2f | Event: %6$d</string>
-    <string name="experimental_default_render_note">Overlay varsayılan mavi pointer ve boyutla açılır; çizgi silinme süresi ana ekran ayarından alınır.</string>
+    <string name="experimental_render_note">Renk, boyut, çizgi süresi ve efekt anahtarları ana ekrandan overlay’e de canlı uygulanır.</string>
     <string name="experimental_service_connected">Servis bağlı. Takip kapalı.</string>
     <string name="experimental_running">Pointer modu etkin. Seçilen girdiler diğer uygulamalara gitmeyebilir. Normal moda dönmek için yüzen düğmeyi kullan.</string>
     <string name="experimental_normal_mode">Normal mod: girdi tüketilmiyor. Pointer moduna geçmek için yüzen düğmeyi kullan.</string>
