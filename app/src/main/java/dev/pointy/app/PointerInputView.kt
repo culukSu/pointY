@@ -4,6 +4,7 @@ import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Paint
+import android.os.SystemClock
 import android.util.AttributeSet
 import android.view.MotionEvent
 import android.view.PointerIcon
@@ -22,7 +23,9 @@ class PointerInputView @JvmOverloads constructor(
         style = Paint.Style.FILL
     }
     private val trailPaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
-        style = Paint.Style.FILL
+        style = Paint.Style.STROKE
+        strokeCap = Paint.Cap.ROUND
+        strokeJoin = Paint.Join.ROUND
     }
     private val pressurePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         color = Color.WHITE
@@ -40,6 +43,11 @@ class PointerInputView @JvmOverloads constructor(
             invalidate()
         }
     var trailEnabled: Boolean = true
+        set(value) {
+            field = value
+            invalidate()
+        }
+    var pressureRingEnabled: Boolean = true
         set(value) {
             field = value
             invalidate()
@@ -123,13 +131,14 @@ class PointerInputView @JvmOverloads constructor(
         if (!state.isVisible) {
             return
         }
-        if (trailEnabled) {
-            drawTrail(canvas)
-        }
+        val now = SystemClock.uptimeMillis()
+        val trailPoints = if (trailEnabled) state.trail(now) else emptyList()
+        drawTrail(canvas, trailPoints, now)
         pointerPaint.color = pointerColor
         pointerPaint.strokeWidth = (if (state.isPressed) 6f else 3f) * density
         centerPaint.color = pointerColor
-        val radius = pointerRadiusDp * density * (1f + state.pressure * 0.35f)
+        val pressureScale = if (pressureRingEnabled) 1f + state.pressure * 0.35f else 1f
+        val radius = pointerRadiusDp * density * pressureScale
         canvas.drawCircle(state.x, state.y, radius, pointerPaint)
         canvas.drawCircle(
             state.x,
@@ -145,6 +154,9 @@ class PointerInputView @JvmOverloads constructor(
                 pressurePaint
             )
         }
+        if (trailPoints.size > 1) {
+            postInvalidateOnAnimation()
+        }
     }
 
     private fun updatePointer(event: MotionEvent) {
@@ -152,25 +164,26 @@ class PointerInputView @JvmOverloads constructor(
             state.moveTo(
                 event.getHistoricalX(index),
                 event.getHistoricalY(index),
-                event.getHistoricalPressure(index)
+                event.getHistoricalPressure(index),
+                event.getHistoricalEventTime(index)
             )
         }
-        state.moveTo(event.x, event.y, event.pressure)
+        state.moveTo(event.x, event.y, event.pressure, event.eventTime)
         invalidate()
     }
 
-    private fun drawTrail(canvas: Canvas) {
-        val points = state.trail
+    private fun drawTrail(canvas: Canvas, points: List<PointerPoint>, now: Long) {
+        if (points.size < 2) {
+            return
+        }
         trailPaint.color = pointerColor
-        for (index in 0 until points.size - 1) {
-            trailPaint.alpha = ((index + 1) * 120 / points.size).coerceIn(0, 120)
-            val point = points[index]
-            canvas.drawCircle(
-                point.x,
-                point.y,
-                (2f + 4f * index / points.size) * density,
-                trailPaint
-            )
+        for (index in 1 until points.size) {
+            val previous = points[index - 1]
+            val current = points[index]
+            val alpha = state.trailAlpha(previous, now)
+            trailPaint.alpha = (alpha * 200f).toInt().coerceIn(0, 200)
+            trailPaint.strokeWidth = (1f + 5f * alpha) * density
+            canvas.drawLine(previous.x, previous.y, current.x, current.y, trailPaint)
         }
         trailPaint.alpha = 255
     }

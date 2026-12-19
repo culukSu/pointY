@@ -58,6 +58,7 @@ fun PointerScreen() {
     var pointerColor by remember { mutableStateOf(Color(0xFF7CC7FF)) }
     var pointerRadius by remember { mutableFloatStateOf(24f) }
     var trailEnabled by remember { mutableStateOf(true) }
+    var pressureRingEnabled by remember { mutableStateOf(true) }
 
     Column(modifier = Modifier.fillMaxSize()) {
         Text(
@@ -77,6 +78,7 @@ fun PointerScreen() {
                 view.pointerColor = pointerColor.toArgb()
                 view.pointerRadiusDp = pointerRadius
                 view.trailEnabled = trailEnabled
+                view.pressureRingEnabled = pressureRingEnabled
             }
         )
         PointerSettingsPanel(
@@ -86,6 +88,8 @@ fun PointerScreen() {
             onRadiusChange = { pointerRadius = it },
             trailEnabled = trailEnabled,
             onTrailEnabledChange = { trailEnabled = it },
+            pressureRingEnabled = pressureRingEnabled,
+            onPressureRingEnabledChange = { pressureRingEnabled = it },
             modifier = Modifier.fillMaxWidth()
         )
     }
@@ -99,6 +103,8 @@ private fun PointerSettingsPanel(
     onRadiusChange: (Float) -> Unit,
     trailEnabled: Boolean,
     onTrailEnabledChange: (Boolean) -> Unit,
+    pressureRingEnabled: Boolean,
+    onPressureRingEnabledChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -164,6 +170,17 @@ private fun PointerSettingsPanel(
             Switch(
                 checked = trailEnabled,
                 onCheckedChange = onTrailEnabledChange
+            )
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = stringResource(R.string.pressure_ring),
+                modifier = Modifier.weight(1f),
+                color = Color(0xFFD7E3ED)
+            )
+            Switch(
+                checked = pressureRingEnabled,
+                onCheckedChange = onPressureRingEnabledChange
             )
         }
     }

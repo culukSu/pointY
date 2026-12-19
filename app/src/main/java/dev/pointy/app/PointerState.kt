@@ -1,10 +1,14 @@
 package dev.pointy.app
 
-data class PointerPoint(val x: Float, val y: Float)
+data class PointerPoint(val x: Float, val y: Float, val timestamp: Long)
 
-class PointerState(private val maxTrailPoints: Int = 20) {
+class PointerState(
+    private val maxTrailPoints: Int = 48,
+    private val trailDurationMillis: Long = 1_000L
+) {
     init {
         require(maxTrailPoints > 0)
+        require(trailDurationMillis > 0)
     }
 
     var x: Float = 0f
@@ -19,10 +23,8 @@ class PointerState(private val maxTrailPoints: Int = 20) {
         private set
 
     private val trailPoints = mutableListOf<PointerPoint>()
-    val trail: List<PointerPoint>
-        get() = trailPoints
 
-    fun moveTo(x: Float, y: Float, pressure: Float) {
+    fun moveTo(x: Float, y: Float, pressure: Float, timestamp: Long) {
         if (!isVisible) {
             trailPoints.clear()
         }
@@ -30,10 +32,21 @@ class PointerState(private val maxTrailPoints: Int = 20) {
         this.y = y
         this.pressure = pressure.coerceIn(0f, 1f)
         isVisible = true
-        trailPoints.add(PointerPoint(x, y))
+        trailPoints.add(PointerPoint(x, y, timestamp))
+        pruneTrail(timestamp)
         while (trailPoints.size > maxTrailPoints) {
             trailPoints.removeAt(0)
         }
+    }
+
+    fun trail(now: Long): List<PointerPoint> {
+        pruneTrail(now)
+        return trailPoints
+    }
+
+    fun trailAlpha(point: PointerPoint, now: Long): Float {
+        val age = (now - point.timestamp).coerceIn(0L, trailDurationMillis)
+        return 1f - age.toFloat() / trailDurationMillis.toFloat()
     }
 
     fun setPressed(pressed: Boolean) {
@@ -45,5 +58,14 @@ class PointerState(private val maxTrailPoints: Int = 20) {
         isPressed = false
         pressure = 0f
         trailPoints.clear()
+    }
+
+    private fun pruneTrail(now: Long) {
+        while (
+            trailPoints.isNotEmpty() &&
+            now - trailPoints.first().timestamp >= trailDurationMillis
+        ) {
+            trailPoints.removeAt(0)
+        }
     }
 }
