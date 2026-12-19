@@ -1,0 +1,191 @@
+package dev.pointy.app
+
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Slider
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+
+class MainActivity : ComponentActivity() {
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        setContent {
+            MaterialTheme(colorScheme = darkColorScheme(primary = Color(0xFF7CC7FF))) {
+                Surface(
+                    modifier = Modifier.fillMaxSize().safeDrawingPadding(),
+                    color = Color(0xFF101418)
+                ) {
+                    PointerScreen()
+                }
+            }
+        }
+    }
+}
+
+@Composable
+fun PointerScreen() {
+    var pointerColor by remember { mutableStateOf(Color(0xFF7CC7FF)) }
+    var pointerRadius by remember { mutableFloatStateOf(24f) }
+    var trailEnabled by remember { mutableStateOf(true) }
+
+    Column(modifier = Modifier.fillMaxSize()) {
+        Text(
+            text = stringResource(R.string.input_hint),
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(Color(0xFF1B232B))
+                .padding(16.dp),
+            color = Color(0xFFD7E3ED)
+        )
+        AndroidView(
+            factory = { context -> PointerInputView(context) },
+            modifier = Modifier
+                .fillMaxWidth()
+                .weight(1f),
+            update = { view ->
+                view.pointerColor = pointerColor.toArgb()
+                view.pointerRadiusDp = pointerRadius
+                view.trailEnabled = trailEnabled
+            }
+        )
+        PointerSettingsPanel(
+            pointerColor = pointerColor,
+            onColorChange = { pointerColor = it },
+            pointerRadius = pointerRadius,
+            onRadiusChange = { pointerRadius = it },
+            trailEnabled = trailEnabled,
+            onTrailEnabledChange = { trailEnabled = it },
+            modifier = Modifier.fillMaxWidth()
+        )
+    }
+}
+
+@Composable
+private fun PointerSettingsPanel(
+    pointerColor: Color,
+    onColorChange: (Color) -> Unit,
+    pointerRadius: Float,
+    onRadiusChange: (Float) -> Unit,
+    trailEnabled: Boolean,
+    onTrailEnabledChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(
+        modifier = modifier
+            .background(Color(0xFF1B232B))
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
+    ) {
+        Text(
+            text = stringResource(R.string.pointer_settings),
+            style = MaterialTheme.typography.titleMedium,
+            color = Color.White
+        )
+        Text(
+            text = stringResource(R.string.pointer_color),
+            color = Color(0xFFD7E3ED)
+        )
+        Row(
+            modifier = Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            ColorChoice(
+                color = Color(0xFF7CC7FF),
+                label = stringResource(R.string.color_blue),
+                selected = pointerColor == Color(0xFF7CC7FF),
+                onClick = { onColorChange(Color(0xFF7CC7FF)) }
+            )
+            ColorChoice(
+                color = Color(0xFF80E1A1),
+                label = stringResource(R.string.color_green),
+                selected = pointerColor == Color(0xFF80E1A1),
+                onClick = { onColorChange(Color(0xFF80E1A1)) }
+            )
+            ColorChoice(
+                color = Color(0xFFFFB36B),
+                label = stringResource(R.string.color_orange),
+                selected = pointerColor == Color(0xFFFFB36B),
+                onClick = { onColorChange(Color(0xFFFFB36B)) }
+            )
+            ColorChoice(
+                color = Color(0xFFD3A4FF),
+                label = stringResource(R.string.color_purple),
+                selected = pointerColor == Color(0xFFD3A4FF),
+                onClick = { onColorChange(Color(0xFFD3A4FF)) }
+            )
+        }
+        Text(
+            text = stringResource(R.string.pointer_size),
+            color = Color(0xFFD7E3ED)
+        )
+        Slider(
+            value = pointerRadius,
+            onValueChange = onRadiusChange,
+            valueRange = 12f..48f,
+            steps = 5
+        )
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(
+                text = stringResource(R.string.movement_trail),
+                modifier = Modifier.weight(1f),
+                color = Color(0xFFD7E3ED)
+            )
+            Switch(
+                checked = trailEnabled,
+                onCheckedChange = onTrailEnabledChange
+            )
+        }
+    }
+}
+
+@Composable
+private fun ColorChoice(
+    color: Color,
+    label: String,
+    selected: Boolean,
+    onClick: () -> Unit
+) {
+    FilterChip(
+        selected = selected,
+        onClick = onClick,
+        label = { Text(label) },
+        leadingIcon = {
+            Box(
+                modifier = Modifier
+                    .size(14.dp)
+                    .background(color, CircleShape)
+            )
+        }
+    )
+}

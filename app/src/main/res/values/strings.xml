@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">PointY</string>
+    <string name="input_hint">İşaretçiyi hareket ettirmek için bu alana harici mouse veya stylus ile gelin. Destekleyen kalemlerde basınç halkası büyür.</string>
+    <string name="pointer_area_description">Etkileşim alanı. Harici mouse veya stylus ile işaretçiyi hareket ettirin.</string>
+    <string name="pointer_settings">İşaretçi ayarları</string>
+    <string name="pointer_size">İşaretçi boyutu</string>
+    <string name="movement_trail">Hareket izi</string>
+    <string name="pointer_color">İşaretçi rengi</string>
+    <string name="color_blue">Mavi</string>
+    <string name="color_green">Yeşil</string>
+    <string name="color_orange">Turuncu</string>
+    <string name="color_purple">Mor</string>
+    <string name="pressure_format">Basınç: %1$.2f</string>
+</resources>
