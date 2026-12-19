@@ -22,6 +22,7 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -46,7 +47,12 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize().safeDrawingPadding(),
                     color = Color(0xFF101418)
                 ) {
-                    PointerScreen()
+                    var showExperimental by remember { mutableStateOf(false) }
+                    if (showExperimental) {
+                        ExperimentalOverlayScreen(onBack = { showExperimental = false })
+                    } else {
+                        PointerScreen(onExperimentalClick = { showExperimental = true })
+                    }
                 }
             }
         }
@@ -54,7 +60,7 @@ class MainActivity : ComponentActivity() {
 }
 
 @Composable
-fun PointerScreen() {
+fun PointerScreen(onExperimentalClick: () -> Unit) {
     var pointerColor by remember { mutableStateOf(Color(0xFF7CC7FF)) }
     var pointerRadius by remember { mutableFloatStateOf(24f) }
     var trailEnabled by remember { mutableStateOf(true) }
@@ -90,6 +96,7 @@ fun PointerScreen() {
             onTrailEnabledChange = { trailEnabled = it },
             pressureRingEnabled = pressureRingEnabled,
             onPressureRingEnabledChange = { pressureRingEnabled = it },
+            onExperimentalClick = onExperimentalClick,
             modifier = Modifier.fillMaxWidth()
         )
     }
@@ -105,6 +112,7 @@ private fun PointerSettingsPanel(
     onTrailEnabledChange: (Boolean) -> Unit,
     pressureRingEnabled: Boolean,
     onPressureRingEnabledChange: (Boolean) -> Unit,
+    onExperimentalClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -182,6 +190,12 @@ private fun PointerSettingsPanel(
                 checked = pressureRingEnabled,
                 onCheckedChange = onPressureRingEnabledChange
             )
+        }
+        TextButton(
+            onClick = onExperimentalClick,
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Text(stringResource(R.string.experimental_open))
         }
     }
 }

@@ -52,6 +52,18 @@ class PointerInputView @JvmOverloads constructor(
             field = value
             invalidate()
         }
+    var inputEnabled: Boolean = true
+        set(value) {
+            field = value
+            isFocusable = value
+            isFocusableInTouchMode = value
+            isClickable = value
+            setBackgroundColor(if (value) Color.rgb(16, 20, 24) else Color.TRANSPARENT)
+            pointerIcon = PointerIcon.getSystemIcon(
+                context,
+                if (value) PointerIcon.TYPE_NULL else PointerIcon.TYPE_ARROW
+            )
+        }
 
     init {
         isFocusable = true
@@ -63,6 +75,9 @@ class PointerInputView @JvmOverloads constructor(
     }
 
     override fun onGenericMotionEvent(event: MotionEvent): Boolean {
+        if (!inputEnabled) {
+            return false
+        }
         when (event.actionMasked) {
             MotionEvent.ACTION_HOVER_ENTER -> {
                 requestFocus()
@@ -93,6 +108,9 @@ class PointerInputView @JvmOverloads constructor(
     }
 
     override fun onTouchEvent(event: MotionEvent): Boolean {
+        if (!inputEnabled) {
+            return false
+        }
         when (event.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 requestFocus()
@@ -119,6 +137,21 @@ class PointerInputView @JvmOverloads constructor(
             }
         }
         return super.onTouchEvent(event)
+    }
+
+    fun handleExternalMotionEvent(event: MotionEvent) {
+        when (event.actionMasked) {
+            MotionEvent.ACTION_SCROLL -> return
+            MotionEvent.ACTION_HOVER_EXIT, MotionEvent.ACTION_CANCEL -> state.hide()
+            else -> {
+                updatePointer(event)
+                when (event.actionMasked) {
+                    MotionEvent.ACTION_DOWN, MotionEvent.ACTION_BUTTON_PRESS -> state.setPressed(true)
+                    MotionEvent.ACTION_UP, MotionEvent.ACTION_BUTTON_RELEASE -> state.setPressed(false)
+                }
+            }
+        }
+        invalidate()
     }
 
     override fun performClick(): Boolean {
