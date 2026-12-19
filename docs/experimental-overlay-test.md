@@ -2,22 +2,16 @@
 
 ## Amaç
 
-Honor MagicPad 2 ve Android 16 / MagicOS 10 üzerinde şu soruları yanıtlamak:
-
-1. AccessibilityService seçilen mouse/stylus kaynaklarından `onMotionEvent` alıyor mu?
-2. `TYPE_APPLICATION_OVERLAY` ile pointer diğer uygulamalar üzerinde çizilebiliyor mu?
-3. Event koordinatları overlay üzerinde doğru hizalanıyor mu?
-4. Seçilen girdiler diğer uygulamalarda gerçekten tüketiliyor mu?
-5. Testi durdurunca overlay kalkıyor ve normal girdi geri geliyor mu?
+Honor MagicPad 2 ve Android 16 / MagicOS 10 üzerinde yüzen mod anahtarını, uygulama allowlist’ini ve ayarlanabilir çizgi süresini doğrulamak.
 
 ## Risk
 
-Public `setMotionEventSources` API’si seçilen kaynaklardaki event’leri diğer uygulamalara iletmeyebilir. Mouse veya stylus diğer uygulamalarda çalışmayı durdurabilir. Test yalnızca yedek bir test cihazında yapılmalıdır. Parmak dokunmatiği için `SOURCE_TOUCHSCREEN` seçilmemelidir.
+Pointer modunda public `setMotionEventSources` API’si seçilen kaynaklardaki event’leri diğer uygulamalara iletmeyebilir. Mouse veya stylus diğer uygulamalarda çalışmayı durdurabilir. Test yalnızca yedek bir test cihazında yapılmalıdır. Parmak dokunmatiği için `SOURCE_TOUCHSCREEN` seçilmemelidir.
 
 ## Önkoşullar
 
 - Honor MagicPad 2, Android 16 / MagicOS 10.
-- PointY `0.2.0` debug APK’sı.
+- PointY `0.3.0` debug APK’sı.
 - Test edilecek harici mouse ve/veya Magic-Pencil 3.
 - Cihazda önemli veri veya hesap bulunmaması önerilir.
 
@@ -25,64 +19,75 @@ Public `setMotionEventSources` API’si seçilen kaynaklardaki event’leri diğ
 
 1. PointY ana ekranında **Deneysel sistem geneli modu (PoC)** bağlantısını aç.
 2. **Overlay iznini aç** düğmesiyle PointY için diğer uygulamalar üzerinde gösterme izni ver.
-3. **Erişilebilirlik ayarlarını aç** düğmesiyle sistem ayarlarına git.
-4. **PointY Deneysel Pointer** servisini etkinleştir ve uyarıyı okuyup onayla.
-5. PointY’e dön. Ekranda **Servis bağlı. Takip kapalı.** mesajını doğrula.
-6. Henüz test başlatma; mouse/stylus ile başka bir uygulamada normal girdi çalışmaya devam etmeli ve overlay görünmemeli.
+3. **Erişilebilirlik ayarlarını aç** ve **PointY Deneysel Pointer** servisini etkinleştir.
+4. PointY’e dön ve **Servis bağlı. Takip kapalı.** mesajını doğrula.
+5. Henüz yüzen switch’i başlatma. Mouse/stylus ile başka bir uygulamada normal girdi çalışmaya devam etmeli ve overlay görünmemeli.
 
-## Test 1 — Mouse kaynakları
+## Test 1 — Yüzen switch ve mod geçişi
 
-1. Yalnızca **Mouse kaynaklarını dinle** anahtarını aç.
-2. **Riskli testi başlat** düğmesine bas ve girdi kaybı uyarısını onayla.
-3. Not uygulaması veya tarayıcı gibi başka bir uygulamaya geç.
-4. Mouse’u hareket ettir, hover ve tıklama dene.
-5. PointY’e dön; event sayısı, kaynak hex değeri, action, X/Y ve basınç alanlarını kaydet.
-6. Overlay’in pointer hareketini izleyip izlemediğini ve diğer uygulamadaki mouse davranışını kaydet.
-7. **Testi durdur** düğmesine bas ve aynı uygulamada mouse’un normale dönüp dönmediğini doğrula.
+1. Yalnızca mouse veya yalnızca stylus kaynağını seç.
+2. **Yüzen switch’i etkinleştir** düğmesine bas ve uyarıyı onayla.
+3. Ekranın sağ üstünde **Normal** yazan yüzen kontrolün görünmesini doğrula. Bu aşamada girdi tüketilmemeli.
+4. Başka bir uygulamaya geç ve yüzen kontrole dokunarak **Pointer** moduna geç.
+5. Pointer overlay’inin görünmesini, event sayısının artmasını ve seçilen girdinin diğer uygulamadaki davranışını kaydet.
+6. Yüzen kontrole tekrar dokunarak **Normal** moduna dön. Overlay kalkmalı ve normal girdi geri gelmeli.
+7. Yüzen kontrolün MagicOS altında dokunmatik olarak çalışıp çalışmadığını özellikle kaydet.
 
-## Test 2 — Stylus kaynakları
+## Test 2 — Çizgi silinme süresi
 
-1. Mouse seçimini kapat, yalnızca **Stylus kaynaklarını dinle** anahtarını aç.
-2. Testi başlat ve başka bir uygulamaya geç.
-3. Magic-Pencil 3 ile hover, ekran teması, çizim ve basınç dene.
-4. PointY’deki event kaynağını özellikle kaydet: normal stylus ve Bluetooth stylus farklı değerler üretebilir.
-5. Overlay çizgisini, basınç halkasını ve diğer uygulamadaki kalem davranışını kaydet.
-6. Testi durdur ve kalemin normale dönüp dönmediğini doğrula.
+1. Ana ekranda çizgi süresini **250 ms**, **1000 ms** ve **5000 ms** olarak ayrı ayrı dene.
+2. Hem uygulama içi pointer’da hem overlay pointer’da çizginin seçilen süreye yakın biçimde solduğunu gözlemle.
+3. PointY’i kapatıp aç; seçilen sürenin korunduğunu doğrula.
+4. Süreyi Pointer modu etkinken değiştir ve overlay’in yeni süreyi kullanıp kullanmadığını kontrol et.
 
-## Test 3 — Parmak girdisi ve koordinat hizası
+## Test 3 — Uygulama allowlist’i
 
-1. Mouse veya stylus testi etkinken parmağınla başka bir uygulamada kaydırma ve dokunma dene. `SOURCE_TOUCHSCREEN` seçilmediği için parmak girdisi devam etmeli.
+1. **Yalnızca seçili uygulamalarda göster** filtresini aç. Liste boşken Pointer modu istesen bile pointer hiçbir uygulamada görünmemeli ve girdi tüketilmemeli.
+2. Allowlist’e eklemek istediğin uygulamayı aç, sonra PointY’e dön.
+3. **Son uygulamayı allowlist’e ekle** düğmesini kullan. Alternatif olarak paket adını manuel gir.
+4. Hedef uygulamaya dön ve yüzen switch ile Pointer moduna geç. Pointer ve event takibi yalnızca bu uygulamada çalışmalı.
+5. Başka bir uygulamaya geç. Pointer gizlenmeli, motion kaynakları sıfırlanmalı ve normal girdi korunmalı. Yüzen kontrol **Filtreli** göstermeli.
+6. Filtreli durumdayken yüzen kontrole dokun; Pointer isteği iptal edilmeli ve kontrol **Normal** moda dönmeli.
+7. Listeden uygulamayı kaldır ve boş listenin yeniden her yeri engellediğini doğrula.
+8. Filtreyi kapat; önceki global Pointer davranışının geri geldiğini doğrula.
+
+## Test 4 — Parmak girdisi ve koordinat hizası
+
+1. Pointer modu etkinken parmağınla başka bir uygulamada kaydırma ve dokunma dene. `SOURCE_TOUCHSCREEN` seçilmediği için parmak girdisi devam etmeli.
 2. Pointer’ı ekranın dört köşesine ve status bar yakınına götür.
 3. Event X/Y değerleriyle çizilen pointer arasında sabit bir offset varsa bunu kaydet.
 
-## Test 4 — Durdurma ve servis kaldırma
+## Test 5 — Durdurma ve izin kaldırma
 
-1. Test etkinken **Testi durdur** düğmesine bas. Overlay kalkmalı ve seçilen girdi normale dönmeli.
-2. Testi yeniden başlat, ardından sistem ayarlarından Accessibility servisini devre dışı bırak. Overlay kalkmalı ve girdi normale dönmeli.
-3. Testi yeniden başlat, overlay iznini sistem ayarlarından geri al ve PointY’e dön. Overlay ve kaynak kullanımı sona ermeli.
+1. **PoC’yi tamamen durdur** düğmesine bas. Her iki overlay kalkmalı ve seçilen girdi normale dönmeli.
+2. PoC’yi yeniden başlat, ardından Accessibility servisini devre dışı bırak. Overlay’ler kalkmalı ve girdi normale dönmeli.
+3. PoC’yi yeniden başlat, overlay iznini geri al ve PointY’e dön veya uygulama değiştir. PoC durmalı ve girdi normale dönmeli.
 
 ## Kayıt şablonu
 
 - APK sürümü:
 - MagicOS sürümü:
 - Seçilen kaynak:
-- Event sayısı:
-- Event source hex:
+- Yüzen switch dokunmatiği çalıştı mı:
+- Normal/Pointer geçişleri çalıştı mı:
+- Event sayısı ve source hex:
 - Action değerleri:
-- X/Y örnekleri:
+- X/Y örnekleri ve koordinat offset’i:
 - Basınç değerleri:
-- Overlay görünür mü:
-- Koordinat offset’i:
-- Diğer uygulamadaki mouse/stylus davranışı:
+- Çizgi süreleri:
+- Allowlist’teki paketler:
+- Seçili olmayan uygulamada pointer/girdi davranışı:
+- Filtreli durumdan Normal moda dönüş:
 - Parmak girdisi etkilendi mi:
 - Durdurunca girdi normale döndü mü:
 - Crash/ANR:
 
 ## Sonuç değerlendirme
 
-- **Event alınıyor ve durdurunca her şey normale dönüyor:** Teknik PoC başarılı. Ancak public API girdiyi tükettiği için pasif production overlay hâlâ ayrıca çözülmesi gereken bir sorun.
+- **Mod geçişleri ve allowlist çalışıyor, durdurunca her şey normale dönüyor:** PoC başarılı. Production için pasif girdi gözlemi hâlâ public API sınırlamasına tabi.
 - **Event alınmıyor:** MagicOS kaynak raporlaması farklı olabilir. Mouse/stylus için diğer kaynak kombinasyonu ve cihazın input device raporu incelenmeli.
+- **Yüzen switch dokunmatiği çalışmıyor:** MagicOS overlay touch kısıtı olabilir; alternatif accessibility overlay veya sistem destekli kontrol gerekebilir.
 - **Overlay açılamıyor:** MagicOS overlay kısıtı olabilir. Accessibility overlay alternatifi ayrıca değerlendirilmeli.
 - **Durdurunca girdi normale dönmüyor:** Hemen Accessibility servisini devre dışı bırak ve bunu kritik hata olarak raporla.
 
-Koordinatlar ve event içerikleri uygulama tarafından kalıcı olarak kaydedilmez veya loglanmaz; yalnızca test sırasında ekranda gösterilir.
+Koordinatlar ve event içerikleri uygulama tarafından kalıcı olarak kaydedilmez veya loglanmaz; yalnızca test sırasında ekranda gösterilir. Allowlist paket adları yalnızca cihazdaki SharedPreferences dosyasında saklanır.

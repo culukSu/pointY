@@ -15,6 +15,12 @@ data class ExperimentalPointerStatus(
     val serviceConnected: Boolean = false,
     val running: Boolean = false,
     val overlayVisible: Boolean = false,
+    val floatingVisible: Boolean = false,
+    val pointerRequested: Boolean = false,
+    val foregroundPackage: String? = null,
+    val lastExternalPackage: String? = null,
+    val filterEnabled: Boolean = false,
+    val allowedPackages: Set<String> = emptySet(),
     val event: ExperimentalPointerEvent? = null,
     val message: String? = null
 )

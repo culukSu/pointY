@@ -27,12 +27,14 @@ import androidx.compose.material3.darkColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -61,8 +63,12 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 fun PointerScreen(onExperimentalClick: () -> Unit) {
+    val context = LocalContext.current
     var pointerColor by remember { mutableStateOf(Color(0xFF7CC7FF)) }
     var pointerRadius by remember { mutableFloatStateOf(24f) }
+    var trailDurationMillis by remember {
+        mutableLongStateOf(PointerSettingsStore.trailDurationMillis(context))
+    }
     var trailEnabled by remember { mutableStateOf(true) }
     var pressureRingEnabled by remember { mutableStateOf(true) }
 
@@ -83,6 +89,7 @@ fun PointerScreen(onExperimentalClick: () -> Unit) {
             update = { view ->
                 view.pointerColor = pointerColor.toArgb()
                 view.pointerRadiusDp = pointerRadius
+                view.trailDurationMillis = trailDurationMillis
                 view.trailEnabled = trailEnabled
                 view.pressureRingEnabled = pressureRingEnabled
             }
@@ -92,6 +99,11 @@ fun PointerScreen(onExperimentalClick: () -> Unit) {
             onColorChange = { pointerColor = it },
             pointerRadius = pointerRadius,
             onRadiusChange = { pointerRadius = it },
+            trailDurationMillis = trailDurationMillis,
+            onTrailDurationChange = { duration ->
+                trailDurationMillis = duration
+                PointerSettingsStore.setTrailDurationMillis(context, duration)
+            },
             trailEnabled = trailEnabled,
             onTrailEnabledChange = { trailEnabled = it },
             pressureRingEnabled = pressureRingEnabled,
@@ -108,6 +120,8 @@ private fun PointerSettingsPanel(
     onColorChange: (Color) -> Unit,
     pointerRadius: Float,
     onRadiusChange: (Float) -> Unit,
+    trailDurationMillis: Long,
+    onTrailDurationChange: (Long) -> Unit,
     trailEnabled: Boolean,
     onTrailEnabledChange: (Boolean) -> Unit,
     pressureRingEnabled: Boolean,
@@ -168,6 +182,16 @@ private fun PointerSettingsPanel(
             onValueChange = onRadiusChange,
             valueRange = 12f..48f,
             steps = 5
+        )
+        Text(
+            text = stringResource(R.string.trail_duration_format, trailDurationMillis),
+            color = Color(0xFFD7E3ED)
+        )
+        Slider(
+            value = trailDurationMillis.toFloat(),
+            onValueChange = { duration -> onTrailDurationChange(duration.toLong()) },
+            valueRange = PointerSettingsStore.MIN_TRAIL_DURATION_MS.toFloat()..
+                PointerSettingsStore.MAX_TRAIL_DURATION_MS.toFloat()
         )
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(

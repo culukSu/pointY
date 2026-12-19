@@ -15,6 +15,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -42,6 +43,9 @@ fun ExperimentalOverlayScreen(onBack: () -> Unit) {
     var overlayGranted by remember { mutableStateOf(Settings.canDrawOverlays(context)) }
     var mouseEnabled by remember { mutableStateOf(false) }
     var stylusEnabled by remember { mutableStateOf(false) }
+    var filterEnabled by remember { mutableStateOf(PointerSettingsStore.isAppFilterEnabled(context)) }
+    var allowedPackages by remember { mutableStateOf(PointerSettingsStore.allowedPackages(context)) }
+    var packageInput by remember { mutableStateOf("") }
     var showWarning by remember { mutableStateOf(false) }
     var localError by remember { mutableStateOf<String?>(null) }
     val apiSupported = Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE
@@ -54,10 +58,30 @@ fun ExperimentalOverlayScreen(onBack: () -> Unit) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
                 overlayGranted = Settings.canDrawOverlays(context)
+                if (!overlayGranted && ExperimentalPointerSession.status.running) {
+                    ExperimentalPointerSession.stop()
+                }
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
+    }
+
+    fun addPackage(rawPackage: String) {
+        val packageName = rawPackage.trim()
+        if (packageName.isEmpty()) {
+            return
+        }
+        val updated = allowedPackages + packageName
+        allowedPackages = updated
+        PointerSettingsStore.setAllowedPackages(context, updated)
+        packageInput = ""
+    }
+
+    fun removePackage(packageName: String) {
+        val updated = allowedPackages - packageName
+        allowedPackages = updated
+        PointerSettingsStore.setAllowedPackages(context, updated)
     }
 
     Column(
@@ -127,7 +151,7 @@ fun ExperimentalOverlayScreen(onBack: () -> Unit) {
                 Switch(
                     checked = mouseEnabled,
                     onCheckedChange = { mouseEnabled = it },
-                    enabled = !status.running
+                    enabled = !status.floatingVisible
                 )
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -139,18 +163,89 @@ fun ExperimentalOverlayScreen(onBack: () -> Unit) {
                 Switch(
                     checked = stylusEnabled,
                     onCheckedChange = { stylusEnabled = it },
-                    enabled = !status.running
+                    enabled = !status.floatingVisible
                 )
+            }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text(
+                    text = stringResource(R.string.experimental_filter_enabled),
+                    modifier = Modifier.weight(1f),
+                    color = Color(0xFFD7E3ED)
+                )
+                Switch(
+                    checked = filterEnabled,
+                    onCheckedChange = { enabled ->
+                        filterEnabled = enabled
+                        PointerSettingsStore.setAppFilterEnabled(context, enabled)
+                    }
+                )
+            }
+            if (filterEnabled) {
+                Text(
+                    text = stringResource(R.string.experimental_privacy_note),
+                    color = Color(0xFFD7E3ED)
+                )
+                status.foregroundPackage?.let { packageName ->
+                    Text(
+                        text = stringResource(R.string.experimental_foreground_format, packageName),
+                        color = Color(0xFFD7E3ED)
+                    )
+                }
+                status.lastExternalPackage?.let { packageName ->
+                    Text(
+                        text = stringResource(R.string.experimental_last_package_format, packageName),
+                        color = Color(0xFFD7E3ED)
+                    )
+                    TextButton(
+                        onClick = { addPackage(packageName) },
+                        enabled = !allowedPackages.contains(packageName),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Text(stringResource(R.string.experimental_add_last_package))
+                    }
+                }
+                OutlinedTextField(
+                    value = packageInput,
+                    onValueChange = { packageInput = it },
+                    modifier = Modifier.fillMaxWidth(),
+                    singleLine = true,
+                    label = { Text(stringResource(R.string.experimental_package_hint)) }
+                )
+                TextButton(
+                    onClick = { addPackage(packageInput) },
+                    enabled = packageInput.isNotBlank(),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Text(stringResource(R.string.experimental_add_package))
+                }
+                if (allowedPackages.isEmpty()) {
+                    Text(
+                        text = stringResource(R.string.experimental_filter_empty),
+                        color = Color(0xFFFFB36B)
+                    )
+                }
+                allowedPackages.sorted().forEach { packageName ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = packageName,
+                            modifier = Modifier.weight(1f),
+                            color = Color(0xFFD7E3ED)
+                        )
+                        TextButton(onClick = { removePackage(packageName) }) {
+                            Text(stringResource(R.string.experimental_remove_package))
+                        }
+                    }
+                }
             }
             Button(
                 onClick = { showWarning = true },
-                enabled = overlayGranted && status.serviceConnected && !status.running &&
+                enabled = overlayGranted && status.serviceConnected && !status.floatingVisible &&
                     (mouseEnabled || stylusEnabled),
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text(stringResource(R.string.experimental_start))
             }
-            if (status.running) {
+            if (status.floatingVisible) {
                 Button(
                     onClick = { ExperimentalPointerSession.stop() },
                     modifier = Modifier.fillMaxWidth()

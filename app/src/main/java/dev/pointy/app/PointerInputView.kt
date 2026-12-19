@@ -47,6 +47,12 @@ class PointerInputView @JvmOverloads constructor(
             field = value
             invalidate()
         }
+    var trailDurationMillis: Long
+        get() = state.getTrailDurationMillis()
+        set(value) {
+            state.setTrailDuration(value)
+            invalidate()
+        }
     var pressureRingEnabled: Boolean = true
         set(value) {
             field = value

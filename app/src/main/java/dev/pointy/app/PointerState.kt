@@ -4,7 +4,7 @@ data class PointerPoint(val x: Float, val y: Float, val timestamp: Long)
 
 class PointerState(
     private val maxTrailPoints: Int = 48,
-    private val trailDurationMillis: Long = 1_000L
+    private var trailDurationMillis: Long = 1_000L
 ) {
     init {
         require(maxTrailPoints > 0)
@@ -48,6 +48,13 @@ class PointerState(
         val age = (now - point.timestamp).coerceIn(0L, trailDurationMillis)
         return 1f - age.toFloat() / trailDurationMillis.toFloat()
     }
+
+    fun setTrailDuration(durationMillis: Long) {
+        require(durationMillis > 0)
+        trailDurationMillis = durationMillis
+    }
+
+    fun getTrailDurationMillis(): Long = trailDurationMillis
 
     fun setPressed(pressed: Boolean) {
         isPressed = pressed

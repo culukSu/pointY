@@ -88,6 +88,23 @@ class PointerStateTest {
         assertTrue(state.trail(1_500L).isEmpty())
     }
 
+    @Test
+    fun trailDurationCanBeChanged() {
+        val state = PointerState(trailDurationMillis = 1_000L)
+        state.setTrailDuration(250L)
+        state.moveTo(0f, 0f, 0f, 0L)
+        val point = state.trail(0L).single()
+
+        assertEquals(250L, state.getTrailDurationMillis())
+        assertEquals(0.5f, state.trailAlpha(point, 125L), 0.0001f)
+        assertTrue(state.trail(250L).isEmpty())
+    }
+
+    @Test(expected = IllegalArgumentException::class)
+    fun trailDurationSetterMustBePositive() {
+        PointerState().setTrailDuration(0L)
+    }
+
     @Test(expected = IllegalArgumentException::class)
     fun maxTrailPointsMustBePositive() {
         PointerState(maxTrailPoints = 0)
