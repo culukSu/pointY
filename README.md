@@ -23,11 +23,11 @@ Android 14 (API 34) veya üzeri cihazlarda, ana ekrandaki **Deneysel sistem gene
 - Paket listesi yalnızca cihazda `SharedPreferences` içinde saklanır. Yüklü uygulamalar taranmaz, pencere içeriği okunmaz ve liste cihaz dışına gönderilmez.
 - Pointer rengi, boyutu, çizgi silinme süresi, hareket çizgisi ve basınç halkası ayarları cihazda saklanır; ana ekrandan değiştirildiğinde uygulama içi view ve overlay tarafından canlı uygulanır.
 - **PoC’yi tamamen durdur** düğmesi her iki overlay’i kaldırır ve motion kaynaklarını sıfırlar.
-- Yüzen switch sabittir; sürükleyerek taşıma henüz desteklenmez.
+- Yüzen switch’e basılı tutup sürükleyerek ekran içinde taşıyabilirsin. Kısa dokunuş modu değiştirir; sürüklemeyi bırakmak modu değiştirmez. Konum PoC oturumu boyunca korunur ve ekran döndüğünde görünür alan içine kıstırılır.
 
 **Risk:** Public `setMotionEventSources` API’si seçilen kaynaklardaki motion event’leri diğer uygulamalara iletmeyebilir. Bu nedenle PoC yalnızca test cihazında ve uyarı onayından sonra kullanılmalıdır.
 
-Hedef test cihazı: Honor MagicPad 2, Android 16 / MagicOS 10. PoC APK sürümü: `0.3.1`.
+Hedef test cihazı: Honor MagicPad 2, Android 16 / MagicOS 10. PoC APK sürümü: `0.3.2`.
 
 Ayrıntılı cihaz testi: [docs/experimental-overlay-test.md](docs/experimental-overlay-test.md).
 

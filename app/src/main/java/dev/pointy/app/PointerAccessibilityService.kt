@@ -3,6 +3,7 @@ package dev.pointy.app
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.content.SharedPreferences
+import android.content.res.Configuration
 import android.graphics.PixelFormat
 import android.os.Build
 import android.os.SystemClock
@@ -18,6 +19,9 @@ class PointerAccessibilityService : AccessibilityService() {
     private val windowManager by lazy { getSystemService(WindowManager::class.java) }
     private var overlayView: PointerInputView? = null
     private var floatingView: FloatingToggleView? = null
+    private var floatingParams: WindowManager.LayoutParams? = null
+    private var floatingDragStartX = 0
+    private var floatingDragStartY = 0
     private var eventCount = 0L
     private var lastStatusUpdate = 0L
     private var selectedSources = 0
@@ -78,6 +82,29 @@ class PointerAccessibilityService : AccessibilityService() {
 
     override fun onInterrupt() {
         stopExperimental()
+    }
+
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        val view = floatingView ?: return
+        val params = floatingParams ?: return
+        if ((params.gravity and Gravity.RELATIVE_HORIZONTAL_GRAVITY_MASK) != Gravity.START) {
+            return
+        }
+        view.post {
+            if (!view.isAttachedToWindow || floatingParams !== params) {
+                return@post
+            }
+            params.x = coerceFloatingToggleCoordinate(
+                params.x.toFloat(),
+                resources.displayMetrics.widthPixels - view.width
+            )
+            params.y = coerceFloatingToggleCoordinate(
+                params.y.toFloat(),
+                resources.displayMetrics.heightPixels - view.height
+            )
+            windowManager.updateViewLayout(view, params)
+        }
     }
 
     override fun onMotionEvent(event: MotionEvent) {
@@ -272,6 +299,8 @@ class PointerAccessibilityService : AccessibilityService() {
                 pointerRequested = requested
                 updateMode()
             }
+            onDragStart = ::beginFloatingDrag
+            onDrag = ::dragFloatingToggle
         }
         val params = WindowManager.LayoutParams(
             WindowManager.LayoutParams.WRAP_CONTENT,
@@ -303,10 +332,33 @@ class PointerAccessibilityService : AccessibilityService() {
             return
         }
         floatingView = view
+        floatingParams = params
+    }
+
+    private fun beginFloatingDrag() {
+        val view = floatingView ?: return
+        val params = floatingParams ?: return
+        view.getLocationOnScreen(floatingLocation)
+        floatingDragStartX = floatingLocation[0]
+        floatingDragStartY = floatingLocation[1]
+        params.gravity = Gravity.TOP or Gravity.START
+        params.x = floatingDragStartX
+        params.y = floatingDragStartY
+    }
+
+    private fun dragFloatingToggle(deltaX: Float, deltaY: Float) {
+        val view = floatingView ?: return
+        val params = floatingParams ?: return
+        val maximumX = resources.displayMetrics.widthPixels - view.width
+        val maximumY = resources.displayMetrics.heightPixels - view.height
+        params.x = coerceFloatingToggleCoordinate(floatingDragStartX + deltaX, maximumX)
+        params.y = coerceFloatingToggleCoordinate(floatingDragStartY + deltaY, maximumY)
+        windowManager.updateViewLayout(view, params)
     }
 
     private fun hideFloatingToggle() {
         floatingPressTracker.reset()
+        floatingParams = null
         val view = floatingView ?: return
         if (view.isAttachedToWindow) {
             windowManager.removeView(view)

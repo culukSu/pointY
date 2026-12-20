@@ -55,5 +55,5 @@
     <string name="floating_pointer">Pointer</string>
     <string name="floating_normal">Normal</string>
     <string name="floating_filtered">Filtreli</string>
-    <string name="floating_toggle_description">Pointer ve normal kullanım arasında geçiş</string>
+    <string name="floating_toggle_description">Pointer/normal geçişi için dokun, taşımak için basılı tut ve sürükle</string>
 </resources>

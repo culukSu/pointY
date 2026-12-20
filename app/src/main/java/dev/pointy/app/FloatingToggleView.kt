@@ -2,15 +2,22 @@ package dev.pointy.app
 
 import android.content.Context
 import android.graphics.Canvas
+import android.view.MotionEvent
 import android.view.View
+import android.view.ViewConfiguration
 import androidx.core.content.ContextCompat
 
 internal class FloatingToggleView(context: Context) : View(context) {
     var onToggle: ((Boolean) -> Unit)? = null
+    var onDragStart: (() -> Unit)? = null
+    var onDrag: ((Float, Float) -> Unit)? = null
 
     private var pointerActive = false
     private var pointerRequested = false
     private val density = resources.displayMetrics.density
+    private val dragTracker = FloatingToggleDragTracker(
+        ViewConfiguration.get(context).scaledTouchSlop.toFloat()
+    )
     private val handIcon = ContextCompat.getDrawable(context, R.drawable.ic_pointer_hand)
     private val laserIcon = ContextCompat.getDrawable(context, R.drawable.ic_pointer_laser)
 
@@ -20,6 +27,23 @@ internal class FloatingToggleView(context: Context) : View(context) {
         setBackgroundResource(R.drawable.floating_toggle_background)
         setOnClickListener { onToggle?.invoke(!pointerRequested) }
         setState(pointerActive = false, pointerRequested = false, filtered = false)
+    }
+
+    override fun performClick(): Boolean = super.performClick()
+
+    override fun onTouchEvent(event: MotionEvent): Boolean {
+        val result = dragTracker.onEvent(event.actionMasked, event.rawX, event.rawY)
+        when (result.type) {
+            FloatingToggleDragType.DRAG_START -> {
+                onDragStart?.invoke()
+                onDrag?.invoke(result.deltaX, result.deltaY)
+            }
+            FloatingToggleDragType.DRAG -> onDrag?.invoke(result.deltaX, result.deltaY)
+            FloatingToggleDragType.CLICK -> performClick()
+            FloatingToggleDragType.NONE,
+            FloatingToggleDragType.DRAG_END -> Unit
+        }
+        return true
     }
 
     fun setState(pointerActive: Boolean, pointerRequested: Boolean, filtered: Boolean) {

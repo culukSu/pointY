@@ -11,7 +11,7 @@ Pointer modunda public `setMotionEventSources` API’si seçilen kaynaklardaki e
 ## Önkoşullar
 
 - Honor MagicPad 2, Android 16 / MagicOS 10.
-- PointY `0.3.1` debug APK’sı.
+- PointY `0.3.2` debug APK’sı.
 - Test edilecek harici mouse ve/veya Magic-Pencil 3.
 - Cihazda önemli veri veya hesap bulunmaması önerilir.
 
@@ -28,11 +28,13 @@ Pointer modunda public `setMotionEventSources` API’si seçilen kaynaklardaki e
 1. Yalnızca mouse veya yalnızca stylus kaynağını seç.
 2. **Yüzen switch’i etkinleştir** düğmesine bas ve uyarıyı onayla.
 3. Ekranın sağ üstünde **52 dp’lik daire içinde el ikonu** gösteren yüzen kontrolün görünmesini doğrula. Bu aşamada girdi tüketilmemeli.
-4. Başka bir uygulamaya geç ve yüzen kontrole dokunarak **Pointer** moduna geç. Daire içinde lazer ikonu görünmeli.
-5. Pointer overlay’inin görünmesini, event sayısının artmasını ve seçilen girdinin diğer uygulamadaki davranışını kaydet.
-6. Pointer modundayken **seçili stylus kaynağıyla** dairenin içine dokun ve Normal moda dön. Overlay kalkmalı, el ikonu geri gelmeli ve normal stylus girdisi geri dönmeli.
-7. Aynı geçişi seçili mouse kaynağı ve parmağınla da dene. Switch dışındaki stylus hareketlerinin pointer çizmeye devam ettiğini doğrula.
-8. Yüzen kontrolün MagicOS altında dokunmatik ve stylus ile çalışıp çalışmadığını özellikle kaydet.
+4. Kontrole parmağınla basılı tut ve ekranın farklı bir köşesine sürükle. Bırakınca mod değişmemeli, el ikonu korunmalı ve kontrol yeni konumunda kalmalı. Ekran kenarlarının dışına taşmadığını doğrula.
+5. Başka bir uygulamaya geç ve yüzen kontrolü kısa dokunarak **Pointer** moduna geç. Daire içinde lazer ikonu görünmeli.
+6. Pointer overlay’inin görünmesini, event sayısının artmasını ve seçilen girdinin diğer uygulamadaki davranışını kaydet.
+7. Pointer modundayken **seçili stylus kaynağıyla** dairenin içine kısa dokun ve Normal moda dön. Overlay kalkmalı, el ikonu geri gelmeli ve normal stylus girdisi geri dönmeli.
+8. Aynı kısa-dokunma geçişini seçili mouse kaynağı ve parmağınla da dene. Switch dışındaki stylus hareketlerinin pointer çizmeye devam ettiğini doğrula.
+9. Switch’i sürükledikten sonra ekranı döndür; kontrolün görünür alan içinde kaldığını ve kısa dokunuşla mod değiştirebildiğini doğrula.
+10. Yüzen kontrolün MagicOS altında dokunmatik, stylus ve sürükleme ile çalışıp çalışmadığını özellikle kaydet.
 
 ## Test 2 — Canlı render ayarları ve çizgi silinme süresi
 
@@ -72,6 +74,8 @@ Pointer modunda public `setMotionEventSources` API’si seçilen kaynaklardaki e
 - MagicOS sürümü:
 - Seçilen kaynak:
 - Yüzen switch dokunmatiği çalıştı mı:
+- Switch sürükleme çalıştı mı, bırakınca mod değişti mi:
+- Döndürmeden sonra switch görünür kaldı mı:
 - Pointer modunda stylus ile switch çalıştı mı:
 - Normal/Pointer geçişleri çalıştı mı:
 - Renk/boyut/efekt ayarları iki view’da da canlı çalıştı mı:
